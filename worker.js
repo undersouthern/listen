@@ -105,8 +105,6 @@ export default {
         const url_deezer = formData.get("url_deezer");
         const url_youtube = formData.get("url_youtube");
         const url_youtube_music = formData.get("url_youtube_music");
-        const url_zingmp3 = formData.get("url_zingmp3");
-        const url_nct = formData.get("url_nct");
 
         let cover_url = "";
         const coverImage = formData.get("cover_image");
@@ -131,13 +129,13 @@ export default {
             id_title, title, cover_url, 
             url_spotify, url_apple_music_music, url_amazon_music, 
             url_tidal, url_deezer, url_youtube, 
-            url_youtube_music, url_zingmp3, url_nct, url_release
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            url_youtube_music, url_release
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(
           id_title, title, cover_url,
           url_spotify, url_apple_music_music, url_amazon_music,
           url_tidal, url_deezer, url_youtube,
-          url_youtube_music, url_zingmp3, url_nct, url_release
+          url_youtube_music, url_release
         ).run();
 
         // Xóa cache HTML cũ nếu slug từng bị truy cập trước khi tạo
@@ -257,8 +255,6 @@ export default {
         const url_deezer = formData.get("url_deezer");
         const url_youtube = formData.get("url_youtube");
         const url_youtube_music = formData.get("url_youtube_music");
-        const url_zingmp3 = formData.get("url_zingmp3");
-        const url_nct = formData.get("url_nct");
 
         const coverImage = formData.get("cover_image");
         let updateQuery = "";
@@ -284,14 +280,14 @@ export default {
               title = ?, cover_url = ?, 
               url_spotify = ?, url_apple_music_music = ?, url_amazon_music = ?, 
               url_tidal = ?, url_deezer = ?, url_youtube = ?, 
-              url_youtube_music = ?, url_zingmp3 = ?, url_nct = ?
+              url_youtube_music = ?
             WHERE url_release = ?
           `;
           bindParams = [
             title, cover_url,
             url_spotify, url_apple_music_music, url_amazon_music,
             url_tidal, url_deezer, url_youtube,
-            url_youtube_music, url_zingmp3, url_nct,
+            url_youtube_music,
             slug
           ];
         } else {
@@ -300,14 +296,14 @@ export default {
               title = ?, 
               url_spotify = ?, url_apple_music_music = ?, url_amazon_music = ?, 
               url_tidal = ?, url_deezer = ?, url_youtube = ?, 
-              url_youtube_music = ?, url_zingmp3 = ?, url_nct = ?
+              url_youtube_music = ?
             WHERE url_release = ?
           `;
           bindParams = [
             title,
             url_spotify, url_apple_music_music, url_amazon_music,
             url_tidal, url_deezer, url_youtube,
-            url_youtube_music, url_zingmp3, url_nct,
+            url_youtube_music,
             slug
           ];
         }
