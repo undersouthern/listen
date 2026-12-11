@@ -101,6 +101,7 @@ export default {
         const url_spotify = formData.get("url_spotify");
         const url_apple_music_music = formData.get("url_apple_music_music");
         const url_amazon_music = formData.get("url_amazon_music");
+        const url_itune = formData.get("url_itune");
         const url_tidal = formData.get("url_tidal");
         const url_deezer = formData.get("url_deezer");
         const url_youtube = formData.get("url_youtube");
@@ -128,13 +129,13 @@ export default {
           INSERT INTO landing_page (
             id_title, title, cover_url, 
             url_spotify, url_apple_music_music, url_amazon_music, 
-            url_tidal, url_deezer, url_youtube, 
+            url_itune, url_tidal, url_deezer, url_youtube, 
             url_youtube_music, url_release
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).bind(
           id_title, title, cover_url,
           url_spotify, url_apple_music_music, url_amazon_music,
-          url_tidal, url_deezer, url_youtube,
+          url_itune, url_tidal, url_deezer, url_youtube,
           url_youtube_music, url_release
         ).run();
 
@@ -251,6 +252,7 @@ export default {
         const url_spotify = formData.get("url_spotify");
         const url_apple_music_music = formData.get("url_apple_music_music");
         const url_amazon_music = formData.get("url_amazon_music");
+        const url_itune = formData.get("url_itune");
         const url_tidal = formData.get("url_tidal");
         const url_deezer = formData.get("url_deezer");
         const url_youtube = formData.get("url_youtube");
@@ -279,14 +281,14 @@ export default {
             UPDATE landing_page SET 
               title = ?, cover_url = ?, 
               url_spotify = ?, url_apple_music_music = ?, url_amazon_music = ?, 
-              url_tidal = ?, url_deezer = ?, url_youtube = ?, 
+              url_itune = ?, url_tidal = ?, url_deezer = ?, url_youtube = ?, 
               url_youtube_music = ?
             WHERE url_release = ?
           `;
           bindParams = [
             title, cover_url,
             url_spotify, url_apple_music_music, url_amazon_music,
-            url_tidal, url_deezer, url_youtube,
+            url_itune, url_tidal, url_deezer, url_youtube,
             url_youtube_music,
             slug
           ];
@@ -295,14 +297,14 @@ export default {
             UPDATE landing_page SET 
               title = ?, 
               url_spotify = ?, url_apple_music_music = ?, url_amazon_music = ?, 
-              url_tidal = ?, url_deezer = ?, url_youtube = ?, 
+              url_itune = ?, url_tidal = ?, url_deezer = ?, url_youtube = ?, 
               url_youtube_music = ?
             WHERE url_release = ?
           `;
           bindParams = [
             title,
             url_spotify, url_apple_music_music, url_amazon_music,
-            url_tidal, url_deezer, url_youtube,
+            url_itune, url_tidal, url_deezer, url_youtube,
             url_youtube_music,
             slug
           ];
