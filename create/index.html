@@ -558,20 +558,6 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <div class="service-input-wrapper">
-            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-zingmp3.png" alt="Zing MP3" class="service-logo-img"></div>
-            <input type="text" class="form-input" id="url-zingmp3" placeholder="Zing MP3 URL (Options)">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <div class="service-input-wrapper">
-            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-nct.png" alt="NhacCuaTui" class="service-logo-img"></div>
-            <input type="text" class="form-input" id="url-nct" placeholder="NhacCuaTui URL (Options)">
-          </div>
-        </div>
-
         <div class="section-title">Custom URL</div>
         <div class="form-group">
           <label class="form-label">Public URL</label>
@@ -841,9 +827,7 @@
       { name: "TIDAL", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-tidal.png" },
       { name: "Deezer", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-deezer.png" },
       { name: "YouTube", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-youtube.png" },
-      { name: "YouTube Music", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-youtube-music.png" },
-      { name: "Zing MP3", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-zingmp3.png" },
-      { name: "NhacCuaTui", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-nct.png" }
+      { name: "YouTube Music", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-youtube-music.png" }
     ];
 
     const platformsContainer = document.getElementById('preview-platforms-list');
@@ -924,8 +908,6 @@
       formData.append('url_deezer', document.getElementById('url-deezer').value.trim());
       formData.append('url_youtube', document.getElementById('url-youtube').value.trim());
       formData.append('url_youtube_music', document.getElementById('url-youtube-music').value.trim());
-      formData.append('url_zingmp3', document.getElementById('url-zingmp3').value.trim());
-      formData.append('url_nct', document.getElementById('url-nct').value.trim());
 
       // Gửi ảnh JPEG đã tự động nén (100KB - 150KB)
       formData.append('cover_image', compressedCoverFile);
