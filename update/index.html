@@ -453,20 +453,6 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <div class="service-input-wrapper">
-            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-zingmp3.png" alt="Zing MP3" class="service-logo-img"></div>
-            <input type="text" class="form-input" id="url-zingmp3" placeholder="Zing MP3 URL (Options)">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <div class="service-input-wrapper">
-            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-nct.png" alt="NhacCuaTui" class="service-logo-img"></div>
-            <input type="text" class="form-input" id="url-nct" placeholder="NhacCuaTui URL (Options)">
-          </div>
-        </div>
-
         <div class="section-title">Custom URL</div>
         <div class="form-group">
           <label class="form-label">Public URL (Cannot be changed)</label>
@@ -569,8 +555,6 @@
           document.getElementById('url-deezer').value = data.url_deezer || '';
           document.getElementById('url-youtube').value = data.url_youtube || '';
           document.getElementById('url-youtube-music').value = data.url_youtube_music || '';
-          document.getElementById('url-zingmp3').value = data.url_zingmp3 || '';
-          document.getElementById('url-nct').value = data.url_nct || '';
         }
       } catch (err) {
         console.error('Failed to load Smart Link details:', err);
@@ -614,8 +598,6 @@
       formData.append('url_deezer', document.getElementById('url-deezer').value);
       formData.append('url_youtube', document.getElementById('url-youtube').value);
       formData.append('url_youtube_music', document.getElementById('url-youtube-music').value);
-      formData.append('url_zingmp3', document.getElementById('url-zingmp3').value);
-      formData.append('url_nct', document.getElementById('url-nct').value);
 
       const imageFile = coverFileInput.files[0];
       if (imageFile) {
