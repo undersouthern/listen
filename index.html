@@ -25,11 +25,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -41,7 +47,6 @@
       align-items: flex-start;
       background-color: #121214;
       position: relative;
-      overflow-x: hidden;
       padding: 30px 16px 40px;
     }
 
@@ -66,6 +71,7 @@
       z-index: 1;
       width: 100%;
       max-width: 390px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -138,12 +144,15 @@
     /* Header Info nằm giữa ảnh bìa và khung nền tảng */
     .header-info {
       width: 100%;
+      max-width: 100%;
       text-align: center;
       margin-bottom: 18px;
       padding: 0 8px;
+      overflow: hidden;
     }
 
     .track-title-text {
+      width: 100%;
       font-size: 1.15rem;
       font-weight: 700;
       color: #ffffff;
@@ -155,6 +164,7 @@
     }
 
     .track-artist-text {
+      width: 100%;
       font-size: 0.9rem;
       font-weight: 500;
       color: rgba(255, 255, 255, 0.85);
@@ -516,6 +526,7 @@
 
     function fitTextToContainer(el, maxRem, minRem = 0.52) {
       if (!el || el.style.display === "none") return;
+      el.style.whiteSpace = "nowrap";
       let currentRem = maxRem;
       el.style.fontSize = `${currentRem}rem`;
       while (el.scrollWidth > el.clientWidth && currentRem > minRem) {
@@ -525,8 +536,6 @@
       if (el.scrollWidth > el.clientWidth) {
         el.style.whiteSpace = "normal";
         el.style.wordBreak = "break-word";
-      } else {
-        el.style.whiteSpace = "nowrap";
       }
     }
 
