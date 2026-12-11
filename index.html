@@ -181,11 +181,6 @@
       background-color: #ffffff;
     }
 
-    .platform-row:not(.coming-soon):hover {
-      background-color: #f6f3fc;
-      transform: scale(1.01);
-    }
-
     .platform-brand-wrap {
       display: flex;
       align-items: center;
@@ -206,7 +201,7 @@
       font-size: 0.82rem;
       font-weight: 600;
       letter-spacing: 0.03em;
-      border-radius: 8px;
+      border-radius: 4px;
       transition: all 0.2s ease;
       white-space: nowrap;
       outline: none;
@@ -514,7 +509,7 @@
             <div class="platform-brand-wrap">
               <img src="${platform.logo}" alt="${platform.name}" class="platform-logo-img">
             </div>
-            <button class="play-action-btn" type="button">${hasLink ? 'PLAY' : 'COMING SOON'}</button>
+            <button class="play-action-btn" type="button">${hasLink ? 'Play' : 'COMING SOON'}</button>
           `;
           listContainer.appendChild(row);
         });
