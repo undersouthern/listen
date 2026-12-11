@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-    * {
+- {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -427,8 +427,8 @@
 
         <div class="form-group">
           <div class="service-input-wrapper">
-            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-soundcloud.png" alt="SoundCloud" class="service-logo-img"></div>
-            <input type="text" class="form-input" id="url-soundcloud" placeholder="SoundCloud URL (Options)">
+            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-tidal.png" alt="TIDAL" class="service-logo-img"></div>
+            <input type="text" class="form-input" id="url-tidal" placeholder="TIDAL URL (Options)">
           </div>
         </div>
 
@@ -565,7 +565,7 @@
           document.getElementById('url-spotify').value = data.url_spotify || '';
           document.getElementById('url-apple-music').value = data.url_apple_music_music || '';
           document.getElementById('url-amazon-music').value = data.url_amazon_music || '';
-          document.getElementById('url-soundcloud').value = data.url_soundcloud || '';
+          document.getElementById('url-tidal').value = data.url_tidal || '';
           document.getElementById('url-deezer').value = data.url_deezer || '';
           document.getElementById('url-youtube').value = data.url_youtube || '';
           document.getElementById('url-youtube-music').value = data.url_youtube_music || '';
@@ -610,7 +610,7 @@
       formData.append('url_spotify', document.getElementById('url-spotify').value);
       formData.append('url_apple_music_music', document.getElementById('url-apple-music').value);
       formData.append('url_amazon_music', document.getElementById('url-amazon-music').value);
-      formData.append('url_soundcloud', document.getElementById('url-soundcloud').value);
+      formData.append('url_tidal', document.getElementById('url-tidal').value);
       formData.append('url_deezer', document.getElementById('url-deezer').value);
       formData.append('url_youtube', document.getElementById('url-youtube').value);
       formData.append('url_youtube_music', document.getElementById('url-youtube-music').value);
