@@ -71,23 +71,17 @@
       align-items: center;
     }
 
-    /* Main Card Frame */
-    .card-wrapper {
-      width: 100%;
-      background: #ffffff;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-      padding-bottom: 35px;
-    }
-
-    /* Artwork Container */
+    /* Artwork Container nhỏ gọn phía trên như ảnh mẫu */
     .cover-container {
       position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
+      width: 215px;
+      height: 215px;
+      border-radius: 14px;
       background-color: #000000;
       overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+      margin-bottom: 16px;
+      flex-shrink: 0;
     }
 
     .cover-img {
@@ -103,56 +97,88 @@
       opacity: 1;
     }
 
-    /* Track Info Bar */
-    .track-info-bar {
-      background-color: #2b2b2b;
-      color: #ffffff;
-      text-align: center;
-      padding: 20px 16px 22px;
-      position: relative;
-    }
-
-    /* Phần cắt chéo bằng SVG: sắc nét, không bao giờ lộ thanh ngang 1px */
-    .track-slant {
-      width: 100%;
-      height: 16px;
-      background-color: #ffffff;
-      margin-top: -1px;
-      line-height: 0;
-      display: block;
-      overflow: hidden;
-    }
-
-    .track-slant svg {
+    /* Nút Play / Pause giữa ảnh bìa */
+    .cover-play-btn {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
-      display: block;
+      background: rgba(0, 0, 0, 0.14);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffffff;
+      outline: none;
+      transition: background 0.2s ease;
+    }
+
+    .cover-play-btn:hover {
+      background: rgba(0, 0, 0, 0.26);
+    }
+
+    .cover-play-btn:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .cover-play-btn svg {
+      width: 44px;
+      height: 44px;
+      fill: currentColor;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
+      transition: transform 0.15s ease;
+    }
+
+    .cover-play-btn:not(:disabled):active svg {
+      transform: scale(0.92);
+    }
+
+    /* Header Info nằm giữa ảnh bìa và khung nền tảng */
+    .header-info {
+      width: 100%;
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 0 8px;
     }
 
     .track-title-text {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 700;
       color: #ffffff;
       margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
       min-height: 1.4em;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
     }
 
     .track-artist-text {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 500;
-      color: #b5b5b5;
-      margin-bottom: 6px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 5px;
       white-space: nowrap;
       overflow: hidden;
       display: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
 
     .distributed-text {
-      font-size: 0.74rem;
-      color: #888888;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.7);
       letter-spacing: 0.02em;
+    }
+
+    /* Main Card Frame cho danh sách nền tảng */
+    .card-wrapper {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      padding-bottom: 10px;
     }
 
     /* Platforms List */
@@ -171,6 +197,10 @@
       border-bottom: 1px solid #eef0f2;
       text-decoration: none;
       transition: all 0.2s ease;
+    }
+
+    .platform-row:last-child {
+      border-bottom: none;
     }
 
     .platform-row.coming-soon {
@@ -303,6 +333,18 @@
       font-size: 0.95rem;
       font-weight: 500;
     }
+
+    /* Trình phát Spotify ẩn chạy ngầm */
+    .hidden-spotify-embed {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+      bottom: 0;
+      left: 0;
+      z-index: -1;
+    }
   </style>
 </head>
 <body>
@@ -310,28 +352,27 @@
   <!-- Background blur dynamic -->
   <div class="bg-blur" id="bg-ambient"></div>
 
-  <div class="smartlink-container">
+  <!-- Spotify IFrame API Host ẩn -->
+  <div id="spotify-embed-host" class="hidden-spotify-embed" aria-hidden="true"></div>
+
+  <div class="smartlink-container" id="smartlink-root">
+    <!-- Cover Artwork Container -->
+    <div class="cover-container" id="cover-box">
+      <img class="cover-img" id="track-cover" alt="" src="">
+      <button type="button" class="cover-play-btn" id="cover-play-btn" aria-label="Play Spotify preview" disabled>
+        <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
+        <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z"/></svg>
+      </button>
+    </div>
+
+    <!-- Header Info nằm ngoài khung trắng -->
+    <div class="header-info" id="header-info">
+      <div class="track-title-text" id="track-title">&nbsp;</div>
+      <div class="track-artist-text" id="track-artist"></div>
+      <div class="distributed-text">Music Services</div>
+    </div>
+
     <div class="card-wrapper" id="main-card">
-
-      <!-- Cover Artwork Container -->
-      <div class="cover-container">
-        <img class="cover-img" id="track-cover" alt="" src="">
-      </div>
-
-      <!-- Info Bar -->
-      <div class="track-info-bar">
-        <div class="track-title-text" id="track-title">&nbsp;</div>
-        <div class="track-artist-text" id="track-artist"></div>
-        <div class="distributed-text">Music Services</div>
-      </div>
-
-      <!-- Cắt chéo bằng SVG không bị hở viền -->
-      <div class="track-slant" aria-hidden="true">
-        <svg viewBox="0 0 100 16" preserveAspectRatio="none">
-          <polygon points="0,0 100,0 0,15" fill="#2b2b2b"></polygon>
-        </svg>
-      </div>
-
       <!-- Platforms List -->
       <div class="platforms-list" id="platforms-list">
         <!-- Render động theo dữ liệu D1 -->
@@ -365,6 +406,7 @@
     </footer>
   </div>
 
+  <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
   <script>
     const PLATFORM_CONFIG = [
       { id: "url_spotify", name: "Spotify", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-spotify.png" },
@@ -377,6 +419,90 @@
       { id: "url_zingmp3", name: "Zing MP3", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-zingmp3.png" },
       { id: "url_nct", name: "NhacCuaTui", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-nct.png" }
     ];
+
+    let spotifyController = null;
+    let spotifyUri = "";
+    let isSpotifyPlaying = false;
+    let pendingAutoPlay = false;
+
+    function parseSpotifyUri(spotifyUrl) {
+      if (!spotifyUrl) return "";
+      const cleanUrl = spotifyUrl.trim();
+      if (cleanUrl.startsWith("spotify:")) return cleanUrl;
+      const match = cleanUrl.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/i);
+      if (match) {
+        return `spotify:${match[1].toLowerCase()}:${match[2]}`;
+      }
+      return "";
+    }
+
+    function updatePlayPauseIcon(playing) {
+      isSpotifyPlaying = playing;
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const btn = document.getElementById('cover-play-btn');
+      if (iconPlay && iconPause) {
+        iconPlay.style.display = playing ? 'none' : 'block';
+        iconPause.style.display = playing ? 'block' : 'none';
+      }
+      if (btn) {
+        btn.setAttribute('aria-label', playing ? 'Pause Spotify preview' : 'Play Spotify preview');
+      }
+    }
+
+    function initSpotifyBackgroundPlayer(uri) {
+      if (!uri) return;
+      spotifyUri = uri;
+      const btn = document.getElementById('cover-play-btn');
+      if (btn) btn.disabled = false;
+
+      const createController = (IFrameAPI) => {
+        if (spotifyController) return;
+        const element = document.getElementById('spotify-embed-host');
+        if (!element) return;
+        IFrameAPI.createController(element, { uri: spotifyUri, width: 250, height: 80 }, (EmbedController) => {
+          spotifyController = EmbedController;
+          EmbedController.addListener('playback_update', (e) => {
+            if (e && e.data) {
+              const paused = Boolean(e.data.isPaused);
+              updatePlayPauseIcon(!paused);
+            }
+          });
+          if (pendingAutoPlay) {
+            pendingAutoPlay = false;
+            EmbedController.play();
+            updatePlayPauseIcon(true);
+          }
+        });
+      };
+
+      if (window.SpotifyIframeApi) {
+        createController(window.SpotifyIframeApi);
+      } else {
+        const prevReady = window.onSpotifyIframeApiReady;
+        window.onSpotifyIframeApiReady = (IFrameAPI) => {
+          window.SpotifyIframeApi = IFrameAPI;
+          if (typeof prevReady === 'function') prevReady(IFrameAPI);
+          if (spotifyUri) createController(IFrameAPI);
+        };
+      }
+    }
+
+    document.getElementById('cover-play-btn').addEventListener('click', function() {
+      if (!spotifyUri) return;
+      if (spotifyController) {
+        if (isSpotifyPlaying) {
+          spotifyController.pause();
+          updatePlayPauseIcon(false);
+        } else {
+          spotifyController.play();
+          updatePlayPauseIcon(true);
+        }
+      } else {
+        pendingAutoPlay = true;
+        updatePlayPauseIcon(true);
+      }
+    });
 
     function setReleaseFavicon(imageUrl) {
       const favicon = document.getElementById('page-favicon');
@@ -409,11 +535,19 @@
     function adjustTitleAndArtistFontSize() {
       const titleEl = document.getElementById('track-title');
       const artistEl = document.getElementById('track-artist');
-      fitTextToContainer(titleEl, 1.1, 0.56);
-      fitTextToContainer(artistEl, 0.88, 0.52);
+      fitTextToContainer(titleEl, 1.15, 0.58);
+      fitTextToContainer(artistEl, 0.9, 0.54);
     }
 
     window.addEventListener('resize', adjustTitleAndArtistFontSize);
+
+    function showNotFoundState() {
+      const coverBox = document.getElementById('cover-box');
+      const headerInfo = document.getElementById('header-info');
+      if (coverBox) coverBox.style.display = 'none';
+      if (headerInfo) headerInfo.style.display = 'none';
+      document.getElementById('main-card').innerHTML = '<div class="not-found">The page could not be found, or this release does not exist.</div>';
+    }
 
     async function loadReleaseData() {
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
@@ -421,7 +555,7 @@
       const urlRelease = rawSegment ? decodeURIComponent(rawSegment) : "";
 
       if (!urlRelease || urlRelease === "index.html") {
-        document.getElementById('main-card').innerHTML = '<div class="not-found">The page could not be found, or this release does not exist.</div>';
+        showNotFoundState();
         return;
       }
 
@@ -488,6 +622,12 @@
           document.getElementById('twitter-image').setAttribute('content', coverUrl);
         }
 
+        // Khởi tạo trình phát Spotify ngầm từ url_spotify
+        const extractedSpotifyUri = parseSpotifyUri(data.url_spotify);
+        if (extractedSpotifyUri) {
+          initSpotifyBackgroundPlayer(extractedSpotifyUri);
+        }
+
         // 4. Render danh sách nền tảng
         const listContainer = document.getElementById('platforms-list');
         listContainer.innerHTML = '';
@@ -516,7 +656,7 @@
 
       } catch (error) {
         console.error(error);
-        document.getElementById('main-card').innerHTML = '<div class="not-found">The page could not be found, or this release does not exist.</div>';
+        showNotFoundState();
       }
     }
 
