@@ -3,29 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title id="page-title">UNDERSOUTHERN</title>
+  <title>Update Smart Links | UNDERSOUTHERN</title>
 
-  <!-- Dynamic Favicon & Open Graph (được Worker tự động ghi đè từ D1 & R2) -->
-  <link rel="icon" id="page-favicon" type="image/jpeg" href="data:,">
-  <link rel="apple-touch-icon" id="apple-touch-icon" href="">
-  <meta name="description" content="Distributed by UNDERSOUTHERN">
-  <meta property="og:site_name" content="UNDERSOUTHERN">
-  <meta property="og:type" content="music.song">
-  <meta property="og:url" id="og-url" content="">
-  <meta property="og:title" id="og-title" content="">
-  <meta property="og:description" id="og-description" content="Distributed by UNDERSOUTHERN">
-  <meta property="og:image" id="og-image" content="">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" id="twitter-title" content="">
-  <meta name="twitter:description" id="twitter-description" content="Distributed by UNDERSOUTHERN">
-  <meta name="twitter:image" id="twitter-image" content="">
-
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/undersouthern/my-images/main/logo-black.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -35,630 +21,784 @@
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      min-height: 100dvh;
+      background-color: #f4f6f8;
+      color: #1a1a1a;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      background-color: #121214;
-      position: relative;
-      overflow-x: hidden;
-      padding: 30px 16px 40px;
+      padding: 30px 20px;
     }
 
-    /* Ambient dynamic blurred background */
-    .bg-blur {
-      position: fixed;
-      top: -15%;
-      left: -15%;
-      width: 130%;
-      height: 130%;
-      background-size: cover;
-      background-position: center;
-      filter: blur(55px) brightness(0.42);
-      z-index: 0;
-      pointer-events: none;
-      transform: scale(1.05);
-      transition: background-image 0.4s ease-in-out;
-    }
-
-    .smartlink-container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 390px;
+    .setup-layout {
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      width: 100%;
+      max-width: 410px;
+      gap: 35px;
+      align-items: flex-start;
+      justify-content: center;
+      transition: max-width 0.3s ease;
     }
 
-    /* Artwork Container nhỏ gọn phía trên như ảnh mẫu */
-    .cover-container {
-      position: relative;
-      width: 215px;
-      height: 215px;
-      border-radius: 14px;
-      background-color: #000000;
-      overflow: hidden;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
-      margin-bottom: 16px;
+    .setup-layout.active-form {
+      max-width: 1150px;
+    }
+
+    /* Left Column: Search & Smart Links List */
+    .releases-sidebar {
+      width: 410px;
+      background: #ffffff;
+      border: 1px solid #e1e4e8;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
       flex-shrink: 0;
     }
 
-    .cover-img {
+    .sidebar-header {
+      margin-bottom: 15px;
+    }
+
+    .sidebar-header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111;
+    }
+
+    .search-input {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      outline: none;
+      background: #fff;
+      margin-bottom: 15px;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: #7c3aed;
+    }
+
+    .releases-list-box {
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .release-item {
+      padding: 12px 14px;
+      background: #fafbfc;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .release-item:hover {
+      border-color: #7c3aed;
+      background: #fdfcff;
+    }
+
+    .release-item.active {
+      border-color: #7c3aed;
+      background: #f3e8ff;
+    }
+
+    .release-info {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .release-title-row {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .release-artist-row {
+      font-size: 0.78rem;
+      color: #555;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .release-url-row {
+      font-size: 0.72rem;
+      color: #7c3aed;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+      margin-top: 2px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .release-url-row:hover {
+      text-decoration: underline;
+    }
+
+    /* Right Column: Update Form (Mặc định ẩn hoàn toàn) */
+    .setup-form-container {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e1e4e8;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      display: none;
+    }
+
+    .setup-form-container.active {
       display: block;
-      opacity: 0;
-      transition: opacity 0.3s ease;
     }
 
-    .cover-img.loaded {
-      opacity: 1;
+    .form-header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 4px;
     }
 
-    /* Nút Play / Pause giữa ảnh bìa */
-    .cover-play-btn {
-      position: absolute;
-      inset: 0;
+    .form-header p {
+      font-size: 0.84rem;
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin: 22px 0 12px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.81rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 5px;
+    }
+
+    .form-input {
       width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.14);
       border: none;
+      background: transparent;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      color: #111;
+      outline: none;
+    }
+
+    /* Khung nhập liệu Image kèm nút xóa ẩn mặc định */
+    .image-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .upload-box-small {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: #fafbfc;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      color: #333;
+      transition: border-color 0.15s;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .upload-box-small span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .upload-box-small:hover {
+      border-color: #7c3aed;
+    }
+
+    .upload-box-small input[type="file"] {
+      display: none;
+    }
+
+    .delete-img-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #ef4444;
+      transition: color 0.15s;
+    }
+
+    .delete-img-btn.show {
+      display: flex;
+    }
+
+    .delete-img-btn:hover {
+      color: #dc2626;
+    }
+
+    /* Khung nhập liệu Music Services có logo ở bên trái */
+    .service-input-wrapper {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      background: #fafbfc;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .service-input-wrapper:focus-within {
+      border-color: #7c3aed;
+      background: #fff;
+    }
+
+    .service-logo-box {
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      color: #ffffff;
-      outline: none;
-      transition: background 0.2s ease;
+      min-width: 130px;
+      max-width: 130px;
+      height: 38px;
+      border-right: 1px solid #e5e7eb;
+      background: #f8f9fa;
     }
 
-    .cover-play-btn:hover {
-      background: rgba(0, 0, 0, 0.26);
-    }
-
-    .cover-play-btn:disabled {
-      cursor: default;
-      opacity: 0.55;
-    }
-
-    .cover-play-btn svg {
-      width: 44px;
-      height: 44px;
-      fill: currentColor;
-      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
-      transition: transform 0.15s ease;
-    }
-
-    .cover-play-btn:not(:disabled):active svg {
-      transform: scale(0.92);
-    }
-
-    /* Header Info nằm giữa ảnh bìa và khung nền tảng */
-    .header-info {
-      width: 100%;
-      text-align: center;
-      margin-bottom: 18px;
-      padding: 0 8px;
-    }
-
-    .track-title-text {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      min-height: 1.4em;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
-    }
-
-    .track-artist-text {
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: rgba(255, 255, 255, 0.85);
-      margin-bottom: 5px;
-      white-space: nowrap;
-      overflow: hidden;
-      display: none;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
-
-    .distributed-text {
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.7);
-      letter-spacing: 0.02em;
-    }
-
-    /* Main Card Frame cho danh sách nền tảng */
-    .card-wrapper {
-      width: 100%;
-      background: #ffffff;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
-      padding-bottom: 10px;
-    }
-
-    /* Platforms List */
-    .platforms-list {
-      display: flex;
-      flex-direction: column;
-      background: #ffffff;
-      padding-top: 5px;
-    }
-
-    .platform-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 15px 22px;
-      border-bottom: 1px solid #eef0f2;
-      text-decoration: none;
-      transition: all 0.2s ease;
-    }
-
-    .platform-row:last-child {
-      border-bottom: none;
-    }
-
-    .platform-row.coming-soon {
-      cursor: default;
-    }
-
-    .platform-row.coming-soon:hover {
-      background-color: #ffffff;
-    }
-
-    .platform-brand-wrap {
-      display: flex;
-      align-items: center;
-      height: 36px;
-    }
-
-    .platform-logo-img {
-      max-height: 32px;
-      max-width: 145px;
+    .service-logo-img {
+      max-height: 18px;
+      max-width: 105px;
       width: auto;
       height: auto;
       object-fit: contain;
       display: block;
     }
 
-    .play-action-btn {
-      padding: 9px 20px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      border-radius: 4px;
-      transition: all 0.2s ease;
+    /* Group URL Landing Page ghép đôi dạng hộp */
+    .url-group-wrapper {
+      display: flex;
+      width: 100%;
+      background: #fafbfc;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .url-group-wrapper:focus-within {
+      border-color: #7c3aed;
+      background: #fff;
+    }
+
+    .url-prefix {
+      padding: 9px 10px 9px 12px;
+      background: #f1f3f5;
+      color: #555;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-right: 1px solid #d1d5db;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      user-select: none;
+    }
+
+    .url-suffix-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      color: #111;
       outline: none;
     }
 
-    .platform-row:not(.coming-soon) .play-action-btn {
-      background: #ffffff;
-      color: #444444;
-      border: 1px solid #dcdfe4;
-      cursor: pointer;
-    }
-
-    .platform-row:not(.coming-soon):hover .play-action-btn {
+    .save-btn {
+      width: 100%;
+      padding: 11px;
       background: #7c3aed;
-      color: #ffffff;
-      border-color: #7c3aed;
-      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 25px;
+      transition: background 0.15s;
     }
 
-    .platform-row.coming-soon .play-action-btn {
-      color: #999999;
-      background: #f4f6f8;
-      border: 1px solid #e5e7eb;
-      cursor: default;
+    .save-btn:hover:not(:disabled) {
+      background: #6d28d9;
     }
 
-    /* Footer & Social Icons Styles */
-    .page-footer {
-      margin-top: 35px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .social-icons-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .social-icon-link {
-      color: #777777;
-      transition: color 0.2s ease, transform 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .social-icon-link:hover {
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
-
-    .social-icon-link svg {
-      width: 11px;
-      height: 11px;
-      fill: currentColor;
-    }
-
-    .footer-brand-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .footer-powered-text {
-      color: #777777;
-      font-size: 0.5rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      opacity: 0.7;
-      pointer-events: none;
-    }
-
-    .footer-brand-link {
-      color: #777777;
-      text-decoration: none;
-      font-size: 0.6rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      opacity: 0.85;
-      transition: opacity 0.2s ease, color 0.2s ease;
-    }
-
-    .footer-brand-container:hover .footer-brand-link,
-    .footer-brand-container:hover .footer-powered-text {
-      opacity: 1;
-      color: #ffffff;
-    }
-
-    .not-found {
-      color: #1a1a1a;
-      text-align: center;
-      padding: 40px 24px;
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    /* Trình phát Spotify ẩn chạy ngầm */
-    .hidden-spotify-embed {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0.01;
-      pointer-events: none;
-      bottom: 0;
-      left: 0;
-      z-index: -1;
+    .save-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
   </style>
 </head>
 <body>
 
-  <!-- Background blur dynamic -->
-  <div class="bg-blur" id="bg-ambient"></div>
+  <div class="setup-layout" id="setup-layout">
+    
+    <!-- LEFT SIDEBAR: SEARCH & SMART LINKS LIST -->
+    <div class="releases-sidebar">
+      <div class="sidebar-header">
+        <h1>Catalog</h1>
+      </div>
 
-  <!-- Spotify IFrame API Host ẩn -->
-  <div id="spotify-embed-host" class="hidden-spotify-embed" aria-hidden="true"></div>
-
-  <div class="smartlink-container" id="smartlink-root">
-    <!-- Cover Artwork Container -->
-    <div class="cover-container" id="cover-box">
-      <img class="cover-img" id="track-cover" alt="" src="">
-      <button type="button" class="cover-play-btn" id="cover-play-btn" aria-label="Play Spotify preview" disabled>
-        <svg id="icon-play" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
-        <svg id="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z"/></svg>
-      </button>
-    </div>
-
-    <!-- Header Info nằm ngoài khung trắng -->
-    <div class="header-info" id="header-info">
-      <div class="track-title-text" id="track-title">&nbsp;</div>
-      <div class="track-artist-text" id="track-artist"></div>
-      <div class="distributed-text">Music Services</div>
-    </div>
-
-    <div class="card-wrapper" id="main-card">
-      <!-- Platforms List -->
-      <div class="platforms-list" id="platforms-list">
-        <!-- Render động theo dữ liệu D1 -->
+      <input type="text" class="search-input" id="search-release-input" placeholder="Search Smart Link...">
+      <div class="releases-list-box" id="releases-list-container">
+        <!-- Render dynamic list -->
       </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="page-footer">
-      <div class="social-icons-bar">
-        <!-- Facebook Logo -->
-        <a href="https://www.facebook.com/undersouthern" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="Facebook">
-          <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-        </a>
-        <!-- Instagram Logo -->
-        <a href="https://www.instagram.com/undersouthern" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="Instagram">
-          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-        </a>
-        <!-- TikTok Logo -->
-        <a href="https://www.tiktok.com/@undersouthern" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="TikTok">
-          <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.5.18-1.92 1.12-3.72 2.5-4.96 1.66-1.51 3.98-2.25 6.2-2.01v4.11c-1.04-.15-2.12.11-2.92.79-.8.69-1.2 1.76-1.16 2.81.04 1.07.6 2.08 1.51 2.65.91.58 2.05.69 3.06.3 1.01-.39 1.76-1.3 1.93-2.35.12-.76.11-1.53.12-2.3V.02z"/></svg>
-        </a>
-        <!-- YouTube Logo -->
-        <a href="https://www.youtube.com/@undersouthern" target="_blank" rel="noopener noreferrer" class="social-icon-link" title="YouTube">
-          <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-        </a>
+    <!-- RIGHT: UPDATE FORM (Mặc định ẩn, chỉ hiện khi click chọn bài) -->
+    <div class="setup-form-container" id="update-form-container">
+      <div class="form-header">
+        <h1 id="form-editing-title">Update Smart Link</h1>
+        <p>Modify cover artwork, title, and music streaming platform links.</p>
       </div>
-      <div class="footer-brand-container">
-        <span class="footer-powered-text">Powered by</span>
-        <a href="https://www.undersouthern.asia" target="_blank" rel="noopener" class="footer-brand-link">UNDERSOUTHERN</a>
-      </div>
-    </footer>
+
+      <form id="smartlink-update-form">
+        <div class="section-title">Image</div>
+        <div class="form-group">
+          <div class="image-upload-row">
+            <label class="upload-box-small">
+              <svg width="16" height="16" style="flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span id="upload-filename">Choose New Cover Image</span>
+              <input type="file" id="cover-file-input" accept="image/*">
+            </label>
+            <button type="button" id="delete-img-btn" class="delete-img-btn" title="Delete image">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="section-title">Title</div>
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input type="text" class="form-input" id="input-title" style="background:#fafbfc; border:1px solid #d1d5db; border-radius:6px;" required>
+        </div>
+
+        <div class="section-title">Music Services</div>
+
+        <div class="form-group">
+          <div class="service-input-wrapper">
+            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-spotify.png" alt="Spotify" class="service-logo-img"></div>
+            <input type="text" class="form-input" id="url-spotify" placeholder="Spotify URL (Options)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="service-input-wrapper">
+            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-apple-music.png" alt="Apple Music" class="service-logo-img"></div>
+            <input type="text" class="form-input" id="url-apple-music" placeholder="Apple Music URL (Options)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="service-input-wrapper">
+            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-amazon-music.png" alt="Amazon Music" class="service-logo-img"></div>
+            <input type="text" class="form-input" id="url-amazon-music" placeholder="Amazon Music URL (Options)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="service-input-wrapper">
+            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-tidal.png" alt="TIDAL" class="service-logo-img"></div>
+            <input type="text" class="form-input" id="url-tidal" placeholder="TIDAL URL (Options)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="service-input-wrapper">
+            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-deezer.png" alt="Deezer" class="service-logo-img"></div>
+            <input type="text" class="form-input" id="url-deezer" placeholder="Deezer URL (Options)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="service-input-wrapper">
+            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-youtube.png" alt="YouTube" class="service-logo-img"></div>
+            <input type="text" class="form-input" id="url-youtube" placeholder="YouTube URL (Options)">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="service-input-wrapper">
+            <div class="service-logo-box"><img src="https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-youtube-music.png" alt="YouTube Music" class="service-logo-img"></div>
+            <input type="text" class="form-input" id="url-youtube-music" placeholder="YouTube Music URL (Options)">
+          </div>
+        </div>
+
+        <div class="section-title">Custom URL</div>
+        <div class="form-group">
+          <label class="form-label">Public URL (Cannot be changed)</label>
+          <div class="url-group-wrapper">
+            <span class="url-prefix">https://listen.undersouthern.asia/</span>
+            <input type="text" class="url-suffix-input" id="input-url-suffix" readonly style="background:#f1f3f5; color:#555;" required>
+          </div>
+        </div>
+
+        <button type="submit" class="save-btn" id="submit-btn">Save Changes</button>
+      </form>
+    </div>
+
   </div>
 
-  <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
   <script>
-    const PLATFORM_CONFIG = [
-      { id: "url_spotify", name: "Spotify", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-spotify.png" },
-      { id: "url_apple_music_music", name: "Apple Music", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-apple-music.png" },
-      { id: "url_amazon_music", name: "Amazon Music", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-amazon-music.png" },
-      { id: "url_tidal", name: "TIDAL", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-tidal.png" },
-      { id: "url_deezer", name: "Deezer", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-deezer.png" },
-      { id: "url_youtube", name: "YouTube", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-youtube.png" },
-      { id: "url_youtube_music", name: "YouTube Music", logo: "https://raw.githubusercontent.com/undersouthern/listen/main/assets/logo-youtube-music.png" }
-    ];
+    let allReleases = [];
+    let compressedCoverFile = null;
+    let isProcessingImage = false;
 
-    let spotifyController = null;
-    let spotifyUri = "";
-    let isSpotifyPlaying = false;
-    let pendingAutoPlay = false;
-
-    function parseSpotifyUri(spotifyUrl) {
-      if (!spotifyUrl) return "";
-      const cleanUrl = spotifyUrl.trim();
-      if (cleanUrl.startsWith("spotify:")) return cleanUrl;
-      const match = cleanUrl.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/i);
-      if (match) {
-        return `spotify:${match[1].toLowerCase()}:${match[2]}`;
-      }
-      return "";
-    }
-
-    function updatePlayPauseIcon(playing) {
-      isSpotifyPlaying = playing;
-      const iconPlay = document.getElementById('icon-play');
-      const iconPause = document.getElementById('icon-pause');
-      const btn = document.getElementById('cover-play-btn');
-      if (iconPlay && iconPause) {
-        iconPlay.style.display = playing ? 'none' : 'block';
-        iconPause.style.display = playing ? 'block' : 'none';
-      }
-      if (btn) {
-        btn.setAttribute('aria-label', playing ? 'Pause Spotify preview' : 'Play Spotify preview');
-      }
-    }
-
-    function initSpotifyBackgroundPlayer(uri) {
-      if (!uri) return;
-      spotifyUri = uri;
-      const btn = document.getElementById('cover-play-btn');
-      if (btn) btn.disabled = false;
-
-      const createController = (IFrameAPI) => {
-        if (spotifyController) return;
-        const element = document.getElementById('spotify-embed-host');
-        if (!element) return;
-        IFrameAPI.createController(element, { uri: spotifyUri, width: 250, height: 80 }, (EmbedController) => {
-          spotifyController = EmbedController;
-          EmbedController.addListener('playback_update', (e) => {
-            if (e && e.data) {
-              const paused = Boolean(e.data.isPaused);
-              updatePlayPauseIcon(!paused);
-            }
-          });
-          if (pendingAutoPlay) {
-            pendingAutoPlay = false;
-            EmbedController.play();
-            updatePlayPauseIcon(true);
-          }
-        });
-      };
-
-      if (window.SpotifyIframeApi) {
-        createController(window.SpotifyIframeApi);
-      } else {
-        const prevReady = window.onSpotifyIframeApiReady;
-        window.onSpotifyIframeApiReady = (IFrameAPI) => {
-          window.SpotifyIframeApi = IFrameAPI;
-          if (typeof prevReady === 'function') prevReady(IFrameAPI);
-          if (spotifyUri) createController(IFrameAPI);
-        };
-      }
-    }
-
-    document.getElementById('cover-play-btn').addEventListener('click', function() {
-      if (!spotifyUri) return;
-      if (spotifyController) {
-        if (isSpotifyPlaying) {
-          spotifyController.pause();
-          updatePlayPauseIcon(false);
-        } else {
-          spotifyController.play();
-          updatePlayPauseIcon(true);
+    async function fetchReleasesList() {
+      try {
+        const res = await fetch('/api/releases');
+        if (res.ok) {
+          allReleases = await res.json();
+          renderReleasesList(allReleases);
         }
-      } else {
-        pendingAutoPlay = true;
-        updatePlayPauseIcon(true);
-      }
-    });
-
-    function setReleaseFavicon(imageUrl) {
-      const favicon = document.getElementById('page-favicon');
-      if (favicon) {
-        favicon.href = imageUrl;
-      }
-
-      const appleIcon = document.getElementById('apple-touch-icon');
-      if (appleIcon) {
-        appleIcon.href = imageUrl;
+      } catch (err) {
+        console.error('Failed to load Smart Links list:', err);
       }
     }
 
-    function fitTextToContainer(el, maxRem, minRem = 0.52) {
-      if (!el || el.style.display === "none") return;
-      let currentRem = maxRem;
-      el.style.fontSize = `${currentRem}rem`;
-      while (el.scrollWidth > el.clientWidth && currentRem > minRem) {
-        currentRem = +(currentRem - 0.02).toFixed(2);
-        el.style.fontSize = `${currentRem}rem`;
-      }
-      if (el.scrollWidth > el.clientWidth) {
-        el.style.whiteSpace = "normal";
-        el.style.wordBreak = "break-word";
-      } else {
-        el.style.whiteSpace = "nowrap";
-      }
-    }
-
-    function adjustTitleAndArtistFontSize() {
-      const titleEl = document.getElementById('track-title');
-      const artistEl = document.getElementById('track-artist');
-      fitTextToContainer(titleEl, 1.15, 0.58);
-      fitTextToContainer(artistEl, 0.9, 0.54);
-    }
-
-    window.addEventListener('resize', adjustTitleAndArtistFontSize);
-
-    function showNotFoundState() {
-      const coverBox = document.getElementById('cover-box');
-      const headerInfo = document.getElementById('header-info');
-      if (coverBox) coverBox.style.display = 'none';
-      if (headerInfo) headerInfo.style.display = 'none';
-      document.getElementById('main-card').innerHTML = '<div class="not-found">The page could not be found, or this release does not exist.</div>';
-    }
-
-    async function loadReleaseData() {
-      const pathSegments = window.location.pathname.split("/").filter(Boolean);
-      const rawSegment = pathSegments[pathSegments.length - 1];
-      const urlRelease = rawSegment ? decodeURIComponent(rawSegment) : "";
-
-      if (!urlRelease || urlRelease === "index.html") {
-        showNotFoundState();
+    const listContainer = document.getElementById('releases-list-container');
+    function renderReleasesList(releases) {
+      listContainer.innerHTML = '';
+      if (releases.length === 0) {
+        listContainer.innerHTML = '<div style="padding: 10px; text-align: center; color: #888; font-size: 0.8rem;">No Smart Links found</div>';
         return;
       }
 
-      try {
-        const response = await fetch(`/api/release/${encodeURIComponent(urlRelease)}`);
-        if (!response.ok) {
-          throw new Error("Không tìm thấy dữ liệu bài hát");
-        }
+      releases.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'release-item';
 
-        const data = await response.json();
-
-        // 1. Giữ nguyên chuỗi title có dấu "-" từ D1 cho thẻ meta chia sẻ mạng xã hội
-        const rawTitle = (data.title || "").trim();
-        if (rawTitle) {
-          document.getElementById('page-title').textContent = `${rawTitle} - UNDERSOUTHERN`;
-          document.getElementById('og-title').setAttribute('content', rawTitle);
-          document.getElementById('twitter-title').setAttribute('content', rawTitle);
-        }
-        document.getElementById('og-url').setAttribute('content', window.location.href);
-
-        // 2. Tách tên bài hát và nghệ sĩ để hiển thị 2 dòng trên giao diện
-        let trackTitle = rawTitle;
+        let trackTitle = item.title || "";
         let trackArtist = "";
-
-        if (rawTitle.includes(" - ")) {
-          const parts = rawTitle.split(" - ");
+        if (trackTitle.includes(" - ")) {
+          const parts = trackTitle.split(" - ");
           trackTitle = parts[0].trim();
           trackArtist = parts.slice(1).join(" - ").trim();
-        } else if (rawTitle.includes("-")) {
-          const parts = rawTitle.split("-").map(p => p.trim());
-          trackTitle = parts[0] || rawTitle;
-          trackArtist = parts.slice(1).join(" - ").trim();
         }
 
-        const titleEl = document.getElementById('track-title');
-        titleEl.textContent = trackTitle;
-        const artistEl = document.getElementById('track-artist');
-        if (trackArtist) {
-          artistEl.textContent = trackArtist;
-          artistEl.style.display = "block";
-        } else {
-          artistEl.style.display = "none";
-        }
-        adjustTitleAndArtistFontSize();
+        const fullUrl = `https://listen.undersouthern.asia/${item.url_release}`;
 
-        // 3. Hiển thị ảnh bìa trực tiếp từ R2 và dùng làm Favicon + Meta preview
-        const coverImg = document.getElementById('track-cover');
-        if (data.cover_url && data.cover_url.trim() !== "") {
-          const coverUrl = data.cover_url.trim();
+        div.innerHTML = `
+          <div class="release-info">
+            <div class="release-title-row"><strong>Title:</strong> ${trackTitle}</div>
+            ${trackArtist ? `<div class="release-artist-row"><strong>Artist:</strong> ${trackArtist}</div>` : ''}
+            <a href="${fullUrl}" target="_blank" class="release-url-row" onclick="event.stopPropagation()">${fullUrl}</a>
+          </div>
+        `;
 
-          coverImg.onload = function() {
-            coverImg.classList.add('loaded');
-          };
-          coverImg.onerror = function() {
-            coverImg.src = "";
-            coverImg.classList.remove('loaded');
-          };
-          coverImg.alt = rawTitle;
-          coverImg.src = coverUrl;
-          document.getElementById('bg-ambient').style.backgroundImage = `url("${coverUrl}")`;
-
-          setReleaseFavicon(coverUrl);
-          document.getElementById('og-image').setAttribute('content', coverUrl);
-          document.getElementById('twitter-image').setAttribute('content', coverUrl);
-        }
-
-        // Khởi tạo trình phát Spotify ngầm từ url_spotify
-        const extractedSpotifyUri = parseSpotifyUri(data.url_spotify);
-        if (extractedSpotifyUri) {
-          initSpotifyBackgroundPlayer(extractedSpotifyUri);
-        }
-
-        // 4. Render danh sách nền tảng
-        const listContainer = document.getElementById('platforms-list');
-        listContainer.innerHTML = '';
-
-        PLATFORM_CONFIG.forEach(platform => {
-          const platformUrl = data[platform.id];
-          const hasLink = platformUrl && platformUrl.trim() !== "";
-
-          const row = document.createElement(hasLink ? 'a' : 'div');
-          row.className = hasLink ? 'platform-row' : 'platform-row coming-soon';
-
-          if (hasLink) {
-            row.href = platformUrl;
-            row.target = "_blank";
-            row.rel = "noopener noreferrer";
-          }
-
-          row.innerHTML = `
-            <div class="platform-brand-wrap">
-              <img src="${platform.logo}" alt="${platform.name}" class="platform-logo-img">
-            </div>
-            <button class="play-action-btn" type="button">${hasLink ? 'Play' : 'COMING SOON'}</button>
-          `;
-          listContainer.appendChild(row);
+        div.addEventListener('click', () => {
+          selectReleaseForUpdate(item, div);
         });
 
-      } catch (error) {
-        console.error(error);
-        showNotFoundState();
+        listContainer.appendChild(div);
+      });
+    }
+
+    function selectReleaseForUpdate(item, element) {
+      document.querySelectorAll('.release-item').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+
+      document.getElementById('setup-layout').classList.add('active-form');
+      document.getElementById('update-form-container').classList.add('active');
+
+      coverFileInput.value = '';
+      compressedCoverFile = null;
+      uploadFilename.textContent = 'Choose New Cover Image';
+      deleteImgBtn.classList.remove('show');
+
+      loadReleaseDetails(item.url_release);
+    }
+
+    const searchInput = document.getElementById('search-release-input');
+    searchInput.addEventListener('input', function() {
+      const keyword = this.value.toLowerCase();
+      const filtered = allReleases.filter(r => r.title.toLowerCase().includes(keyword) || r.url_release.toLowerCase().includes(keyword));
+      renderReleasesList(filtered);
+    });
+
+    async function loadReleaseDetails(urlRelease) {
+      try {
+        const res = await fetch(`/api/release/${encodeURIComponent(urlRelease)}`);
+        if (res.ok) {
+          const data = await res.json();
+          
+          document.getElementById('input-title').value = data.title || '';
+          document.getElementById('input-url-suffix').value = data.url_release || urlRelease;
+          document.getElementById('form-editing-title').textContent = `Updating: ${data.title}`;
+          
+          document.getElementById('url-spotify').value = data.url_spotify || '';
+          document.getElementById('url-apple-music').value = data.url_apple_music_music || '';
+          document.getElementById('url-amazon-music').value = data.url_amazon_music || '';
+          document.getElementById('url-tidal').value = data.url_tidal || '';
+          document.getElementById('url-deezer').value = data.url_deezer || '';
+          document.getElementById('url-youtube').value = data.url_youtube || '';
+          document.getElementById('url-youtube-music').value = data.url_youtube_music || '';
+        }
+      } catch (err) {
+        console.error('Failed to load Smart Link details:', err);
       }
     }
 
-    loadReleaseData();
+    // Hàm xuất canvas ra JPEG Blob với mức chất lượng chỉ định
+    function canvasToJpegBlob(canvas, quality) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error('Canvas conversion failed'));
+          },
+          'image/jpeg',
+          quality
+        );
+      });
+    }
+
+    // Tự động chuyển đổi & nén ảnh sang JPEG trong khoảng 100KB - 150KB
+    async function compressImageToJpeg(file, minKB = 100, maxKB = 150) {
+      const minBytes = minKB * 1024;
+      const maxBytes = maxKB * 1024;
+
+      const objectUrl = URL.createObjectURL(file);
+      let img;
+
+      try {
+        img = await new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error('Không thể đọc file ảnh'));
+          image.src = objectUrl;
+        });
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+
+      const drawAtMaxDim = (maxDim) => {
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
+      };
+
+      let maxDim = 1200;
+      let finalBlob = null;
+
+      while (maxDim >= 400) {
+        drawAtMaxDim(maxDim);
+
+        const highBlob = await canvasToJpegBlob(canvas, 0.92);
+
+        if (highBlob.size <= maxBytes) {
+          if (highBlob.size >= minBytes) {
+            finalBlob = highBlob;
+            break;
+          }
+          const maxQualityBlob = await canvasToJpegBlob(canvas, 0.96);
+          finalBlob = maxQualityBlob.size <= maxBytes ? maxQualityBlob : highBlob;
+          break;
+        }
+
+        let low = 0.45;
+        let high = 0.92;
+        let bestInRange = null;
+
+        for (let i = 0; i < 7; i++) {
+          const mid = (low + high) / 2;
+          const blob = await canvasToJpegBlob(canvas, mid);
+
+          if (blob.size <= maxBytes) {
+            bestInRange = blob;
+            low = mid;
+            if (blob.size >= minBytes && blob.size >= maxBytes * 0.92) {
+              break;
+            }
+          } else {
+            high = mid;
+          }
+        }
+
+        if (bestInRange) {
+          finalBlob = bestInRange;
+          break;
+        }
+
+        maxDim = Math.round(maxDim * 0.85);
+      }
+
+      if (!finalBlob) {
+        drawAtMaxDim(400);
+        let low = 0.1;
+        let high = 0.45;
+        let bestFallback = await canvasToJpegBlob(canvas, 0.1);
+
+        for (let i = 0; i < 6; i++) {
+          const mid = (low + high) / 2;
+          const blob = await canvasToJpegBlob(canvas, mid);
+          if (blob.size <= maxBytes) {
+            bestFallback = blob;
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        finalBlob = bestFallback;
+      }
+
+      const baseName = file.name.replace(/\.[^/.]+$/, '') || 'cover';
+      return new File([finalBlob], `${baseName}.jpg`, {
+        type: 'image/jpeg',
+        lastModified: Date.now()
+      });
+    }
+
+    const coverFileInput = document.getElementById('cover-file-input');
+    const uploadFilename = document.getElementById('upload-filename');
+    const deleteImgBtn = document.getElementById('delete-img-btn');
+    const submitBtn = document.getElementById('submit-btn');
+
+    coverFileInput.addEventListener('change', async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      isProcessingImage = true;
+      submitBtn.disabled = true;
+      uploadFilename.textContent = 'Converting to JPEG...';
+
+      try {
+        const jpegFile = await compressImageToJpeg(file, 100, 150);
+        compressedCoverFile = jpegFile;
+
+        const sizeKB = Math.round(jpegFile.size / 1024);
+        uploadFilename.textContent = `${jpegFile.name} (${sizeKB} KB)`;
+        deleteImgBtn.classList.add('show');
+      } catch (err) {
+        console.error(err);
+        alert('Không thể xử lý ảnh này. Vui lòng chọn ảnh khác!');
+        coverFileInput.value = '';
+        compressedCoverFile = null;
+        uploadFilename.textContent = 'Choose New Cover Image';
+        deleteImgBtn.classList.remove('show');
+      } finally {
+        isProcessingImage = false;
+        submitBtn.disabled = false;
+      }
+    });
+
+    deleteImgBtn.addEventListener('click', function() {
+      coverFileInput.value = '';
+      compressedCoverFile = null;
+      uploadFilename.textContent = 'Choose New Cover Image';
+      deleteImgBtn.classList.remove('show');
+    });
+
+    document.getElementById('smartlink-update-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      if (isProcessingImage) {
+        alert('Ảnh đang được nén, vui lòng chờ giây lát!');
+        return;
+      }
+
+      const urlRelease = document.getElementById('input-url-suffix').value;
+
+      submitBtn.textContent = 'Saving...';
+      submitBtn.disabled = true;
+
+      const formData = new FormData();
+      formData.append('title', document.getElementById('input-title').value.trim());
+      formData.append('url_release', urlRelease);
+
+      formData.append('url_spotify', document.getElementById('url-spotify').value.trim());
+      formData.append('url_apple_music_music', document.getElementById('url-apple-music').value.trim());
+      formData.append('url_amazon_music', document.getElementById('url-amazon-music').value.trim());
+      formData.append('url_tidal', document.getElementById('url-tidal').value.trim());
+      formData.append('url_deezer', document.getElementById('url-deezer').value.trim());
+      formData.append('url_youtube', document.getElementById('url-youtube').value.trim());
+      formData.append('url_youtube_music', document.getElementById('url-youtube-music').value.trim());
+
+      if (compressedCoverFile) {
+        formData.append('cover_image', compressedCoverFile);
+      }
+
+      try {
+        const response = await fetch(`/api/update/${encodeURIComponent(urlRelease)}`, {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+        if (response.ok && result.success) {
+          alert('Smart Link updated successfully!');
+          fetchReleasesList();
+        } else {
+          alert('Error: ' + (result.error || 'Failed to update'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('System connection error occurred!');
+      } finally {
+        submitBtn.textContent = 'Save Changes';
+        submitBtn.disabled = false;
+      }
+    });
+
+    fetchReleasesList();
   </script>
 </body>
 </html>
