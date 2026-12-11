@@ -136,7 +136,6 @@
       margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
       min-height: 1.4em;
     }
 
@@ -147,7 +146,6 @@
       margin-bottom: 6px;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
       display: none;
     }
 
@@ -397,6 +395,31 @@
       }
     }
 
+    function fitTextToContainer(el, maxRem, minRem = 0.52) {
+      if (!el || el.style.display === "none") return;
+      let currentRem = maxRem;
+      el.style.fontSize = `${currentRem}rem`;
+      while (el.scrollWidth > el.clientWidth && currentRem > minRem) {
+        currentRem = +(currentRem - 0.02).toFixed(2);
+        el.style.fontSize = `${currentRem}rem`;
+      }
+      if (el.scrollWidth > el.clientWidth) {
+        el.style.whiteSpace = "normal";
+        el.style.wordBreak = "break-word";
+      } else {
+        el.style.whiteSpace = "nowrap";
+      }
+    }
+
+    function adjustTitleAndArtistFontSize() {
+      const titleEl = document.getElementById('track-title');
+      const artistEl = document.getElementById('track-artist');
+      fitTextToContainer(titleEl, 1.1, 0.56);
+      fitTextToContainer(artistEl, 0.88, 0.52);
+    }
+
+    window.addEventListener('resize', adjustTitleAndArtistFontSize);
+
     async function loadReleaseData() {
       const pathSegments = window.location.pathname.split("/").filter(Boolean);
       const rawSegment = pathSegments[pathSegments.length - 1];
@@ -438,7 +461,8 @@
           trackArtist = parts.slice(1).join(" - ").trim();
         }
 
-        document.getElementById('track-title').textContent = trackTitle;
+        const titleEl = document.getElementById('track-title');
+        titleEl.textContent = trackTitle;
         const artistEl = document.getElementById('track-artist');
         if (trackArtist) {
           artistEl.textContent = trackArtist;
@@ -446,6 +470,7 @@
         } else {
           artistEl.style.display = "none";
         }
+        adjustTitleAndArtistFontSize();
 
         // 3. Hiển thị ảnh bìa trực tiếp từ R2 và dùng làm Favicon + Meta preview
         const coverImg = document.getElementById('track-cover');
