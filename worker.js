@@ -331,6 +331,58 @@ export default {
       }
     }
 
+    // 6.5. Xử lý API xóa smart-link (/api/delete/:slug) - Xóa record D1, xóa ảnh bìa R2 và xóa Edge Cache
+    if ((request.method === "DELETE" || request.method === "POST") && pathname.startsWith("/api/delete/")) {
+      if (!isAuthenticated) {
+        return new Response(JSON.stringify({ success: false, error: "Unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json; charset=UTF-8", "Access-Control-Allow-Origin": "*" }
+        });
+      }
+
+      const slug = decodeURIComponent(pathname.split("/").pop());
+      try {
+        const record = await env.DB.prepare(
+          "SELECT cover_url FROM landing_page WHERE url_release = ?"
+        ).bind(slug).first();
+
+        if (!record) {
+          return new Response(JSON.stringify({ success: false, error: "Not found" }), {
+            status: 404,
+            headers: { "Content-Type": "application/json; charset=UTF-8", "Access-Control-Allow-Origin": "*" }
+          });
+        }
+
+        // Xóa ảnh bìa trên R2 nếu thuộc bucket của hệ thống
+        if (record.cover_url && record.cover_url.includes(".r2.dev/")) {
+          const r2Key = record.cover_url.split(".r2.dev/")[1];
+          if (r2Key) {
+            await env.MY_BUCKET.delete(r2Key).catch(() => {});
+          }
+        }
+
+        // Xóa toàn bộ dòng dữ liệu (link bài hát & các link nền tảng) trong D1
+        await env.DB.prepare("DELETE FROM landing_page WHERE url_release = ?").bind(slug).run();
+
+        // Xóa cache API và cache HTML landing page trên Cloudflare Edge
+        const releaseCacheUrl = new URL(`/api/release/${encodeURIComponent(slug)}`, request.url).toString();
+        const pageCacheUrl = `${url.origin}/${encodeURIComponent(slug)}`;
+        await Promise.all([
+          cache.delete(new Request(releaseCacheUrl)),
+          cache.delete(new Request(pageCacheUrl))
+        ]);
+
+        return new Response(JSON.stringify({ success: true, url_release: slug }), {
+          headers: { "Content-Type": "application/json; charset=UTF-8", "Access-Control-Allow-Origin": "*" }
+        });
+      } catch (error) {
+        return new Response(JSON.stringify({ success: false, error: error.message }), {
+          status: 500,
+          headers: { "Content-Type": "application/json; charset=UTF-8", "Access-Control-Allow-Origin": "*" }
+        });
+      }
+    }
+
     // 7. Định tuyến file tĩnh từ GitHub repository (Kèm SSR Meta Open Graph cho trang /:slug)
     let releaseSlug = null;
 
