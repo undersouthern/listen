@@ -373,13 +373,13 @@ export default {
         return cachedPage;
       }
 
-      const githubRawUrl = `https://raw.githubusercontent.com/undersouthern/listen/main/index.html`;
+      const githubRawUrl = `https://raw.githubusercontent.com/undersouthern/listen/main/index.html?v=${Date.now()}`;
 
       // Chạy song song việc tải index.html và truy vấn D1 để tối ưu tốc độ phản hồi
       const [htmlResponse, record] = await Promise.all([
         fetch(githubRawUrl, {
           headers: { "User-Agent": "Cloudflare-Worker" },
-          cf: { cacheTtl: 300, cacheEverything: true }
+          cf: { cacheTtl: 0, cacheEverything: false }
         }),
         env.DB.prepare(
           "SELECT title, cover_url FROM landing_page WHERE url_release = ? LIMIT 1"
@@ -466,13 +466,13 @@ export default {
     }
 
     // Các file tĩnh khác (/dashboard, /create, /update, /signin, css, js, assets...)
-    const githubRawUrl = `https://raw.githubusercontent.com/undersouthern/listen/main${pathname}`;
+    const githubRawUrl = `https://raw.githubusercontent.com/undersouthern/listen/main${pathname}?v=${Date.now()}`;
 
     const response = await fetch(githubRawUrl, {
       headers: { "User-Agent": "Cloudflare-Worker" },
       cf: {
-        cacheTtl: 300,
-        cacheEverything: true
+        cacheTtl: 0,
+        cacheEverything: false
       }
     });
 
